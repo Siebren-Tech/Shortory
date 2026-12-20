@@ -1,1 +1,59 @@
-
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Videohub</title>
+<style>
+:root{color-scheme:dark;--bg:#09090f;--panel:#13131d;--line:#28283a;--muted:#9b9bb1;--purple:#8b5cf6;--text:#f4f3fa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#30204e 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 22px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.brand{font-size:23px;font-weight:800;letter-spacing:-.7px}.brand span{color:#b79aff}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#c9c4da;font-size:12px}
+h1{font-size:32px;letter-spacing:-1px;margin:12px 0 6px}.sub{color:var(--muted);margin:0 0 24px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.panel,.stat{background:linear-gradient(145deg,#171724,#11111a);border:1px solid var(--line);border-radius:16px;padding:19px}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:8px}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;margin-top:16px}.panel h2{font-size:17px;margin:0 0 15px}.field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.field label{font-size:12px;color:#c3bfd0}.field input,.field select{background:#0b0b13;color:white;border:1px solid #343448;border-radius:9px;padding:11px;font:inherit;width:100%}button{background:var(--purple);border:0;color:white;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}button.secondary{background:#252538;border:1px solid #3b3b50}button:disabled{opacity:.55}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.list{display:grid;gap:9px}.item{background:#0d0d16;border:1px solid #272738;border-radius:10px;padding:12px}.item b{display:block;margin-bottom:4px}.tag{font-size:11px;color:#c8b7ff;background:#2a2040;padding:4px 8px;border-radius:20px}.auth{max-width:420px;margin:8vh auto}.hidden{display:none!important}.notice{font-size:13px;color:#b9b3c9;line-height:1.5}.error{color:#ff9eaa}.ok{color:#a7e7bf}footer{color:#77778d;font-size:12px;margin:24px 0 8px}
+@media(max-width:760px){.grid,.layout{grid-template-columns:1fr}.wrap{padding:18px 14px}h1{font-size:27px}}
+</style></head><body><main class="wrap">
+<header class="top"><div class="brand">video<span>hub</span></div><div class="pill">FACTS STUDIO · BETA</div></header>
+<section id="auth" class="auth panel"><h1>Welkom bij Videohub</h1><p class="sub">Log in om je videostudio te openen.</p>
+<div class="field"><label>E-mailadres</label><input id="email" type="email" autocomplete="email" placeholder="jij@voorbeeld.nl"></div>
+<div class="field"><label>Wachtwoord</label><input id="password" type="password" autocomplete="current-password" placeholder="Minimaal 8 tekens"></div>
+<div class="row"><button id="login">Inloggen</button><button id="signup" class="secondary">Account maken</button></div><p id="authmsg" class="notice"></p>
+</section>
+<section id="app" class="hidden">
+<div class="row" style="justify-content:space-between"><div><h1>Jouw studio</h1><p class="sub">Beheer je ideeën, formats en videoconcepten.</p></div><button id="logout" class="secondary">Uitloggen</button></div>
+<div class="grid">
+<div class="stat"><small>Videoconcepten</small><strong id="videoCount">0</strong><small>Opgeslagen in je account</small></div>
+<div class="stat"><small>Formats</small><strong id="templateCount">0</strong><small>Jouw generatie-instellingen</small></div>
+<div class="stat"><small>Dagdoel</small><strong>3</strong><small>Video's per dag · handmatige start</small></div>
+</div>
+<div class="layout">
+<section class="panel"><h2>Nieuw videoconcept</h2><p class="notice">Voeg een idee toe aan je Videohub-bibliotheek. Dit maakt een concept aan; er wordt nog geen video gerenderd of gepubliceerd.</p>
+<div class="field"><label>Titel / onderwerp</label><input id="topic" placeholder="Bijv. Waarom is de ruimte donker?"></div>
+<div class="field"><label>Videoformaat</label><select id="format"><option value="short">YouTube Short</option><option value="long">Lange video</option></select></div>
+<div class="field"><label>Doelgroep (optioneel)</label><input id="audience" placeholder="Bijv. nieuwsgierige kijkers"></div>
+<button id="addTopic">Concept opslaan</button><p id="topicmsg" class="notice"></p>
+</section>
+<section class="panel"><h2>Shorts-instellingen</h2><div class="field"><label>Categorie</label><select id="category"></select></div>
+<div class="field"><label>Video's per dag</label><select id="perday"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div class="field"><label>Lengte</label><select id="duration"><option value="30">30 seconden</option><option value="45" selected>45 seconden</option><option value="60">60 seconden</option><option value="90">90 seconden</option></select></div>
+<div class="field"><label>Stijl</label><select id="visual"><option value="ai_images">AI-afbeeldingen</option><option value="motion_graphics">Motion graphics</option><option value="stock">Stockbeelden</option></select></div>
+<button id="saveTemplate">Instellingen opslaan</button><p id="templatemsg" class="notice"></p></section>
+</div>
+<section class="panel" style="margin-top:15px"><div class="row" style="justify-content:space-between"><h2>Recente concepten</h2><button id="refresh" class="secondary">Vernieuwen</button></div><div id="videos" class="list"><p class="muted">Laden…</p></div></section>
+</section>
+<footer>Videohub · Je gegevens zijn gekoppeld aan je eigen account. Publiceren blijft uitgeschakeld totdat je een video zelf hebt gecontroleerd en goedgekeurd.</footer>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase=createClient('https://kgmsepilpayhtzklejjg.supabase.co','sb_publishable_OvuKS_Q8wyP5s5tqeBd16A_CqJtaGJS');
+const $=id=>document.getElementById(id);let user=null;
+function msg(id,text,cls='notice'){ $(id).textContent=text;$(id).className=cls; }
+async function showSession(session){user=session?.user||null;$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(user)await loadAll();}
+$('login').onclick=async()=>{msg('authmsg','Bezig met inloggen…');const {error}=await supabase.auth.signInWithPassword({email:$('email').value,password:$('password').value});msg('authmsg',error?.message||'Ingelogd.','notice');};
+$('signup').onclick=async()=>{msg('authmsg','Account wordt aangemaakt…');const {error}=await supabase.auth.signUp({email:$('email').value,password:$('password').value});msg('authmsg',error?.message||'Account aangemaakt. Controleer je e-mail als bevestiging vereist is.','notice');};
+$('logout').onclick=async()=>{await supabase.auth.signOut();};
+supabase.auth.onAuthStateChange((_event,session)=>{showSession(session);});
+async function loadAll(){await Promise.all([loadCategories(),loadVideos(),loadTemplate()]);}
+async function loadCategories(){const {data,error}=await supabase.from('fact_categories').select('slug,name').eq('enabled',true).order('name');if(error)return msg('templatemsg',error.message,'error');$('category').innerHTML=data.map(c=>'<option value="'+c.slug+'">'+c.name+'</option>').join('');}
+async function loadVideos(){const {data,error}=await supabase.from('videos').select('id,title,format,status,created_at').order('created_at',{ascending:false}).limit(12);if(error){$('videos').textContent=error.message;return;} $('videoCount').textContent=data.length;$('videos').innerHTML=data.length?data.map(v=>'<div class="item"><div class="row" style="justify-content:space-between"><b>'+escapeHtml(v.title)+'</b><span class="tag">'+(v.format==='short'?'Short':'Lang')+'</span></div><span class="muted">'+escapeHtml(v.status)+' · '+new Date(v.created_at).toLocaleDateString('nl-NL')+'</span></div>').join(''):'<p class="muted">Nog geen concepten. Maak hierboven je eerste concept.</p>';}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('addTopic').onclick=async()=>{const title=$('topic').value.trim();if(!title)return msg('topicmsg','Vul eerst een onderwerp in.');const format=$('format').value;const {data:idea,error:e1}=await supabase.from('topic_ideas').insert({user_id:user.id,topic:title,audience:$('audience').value||null,format,source:'manual',status:'selected'}).select('id').single();if(e1)return msg('topicmsg',e1.message,'error');const {error:e2}=await supabase.from('videos').insert({user_id:user.id,topic_idea_id:idea.id,title,format,language_code:'nl',target_duration_seconds:format==='short'?45:600,status:'draft',approval_required:true});if(e2)return msg('topicmsg','Idee opgeslagen, maar videoconcept niet: '+e2.message,'error');$('topic').value='';msg('topicmsg','Concept opgeslagen. Er is nog geen video gegenereerd.','ok');await loadVideos();};
+async function loadTemplate(){const {data,error}=await supabase.from('generation_templates').select('*').order('created_at',{ascending:false}).limit(1).maybeSingle();if(error)return;if(data){$('templateCount').textContent='1';$('category').value=data.category_slug;$('perday').value=String(data.videos_per_run);$('duration').value=String(data.duration_seconds);$('visual').value=data.visual_style;}else $('templateCount').textContent='0';}
+$('saveTemplate').onclick=async()=>{const payload={user_id:user.id,name:'Mijn feiten-Shorts',category_slug:$('category').value,language_code:'nl',tone:'enthusiastic',duration_seconds:Number($('duration').value),visual_style:$('visual').value,videos_per_run:Number($('perday').value),auto_select_topic:true,enabled:true};const {error}=await supabase.from('generation_templates').insert(payload);msg('templatemsg',error?.message||'Instellingen opgeslagen in je account.','notice');if(!error)$('templateCount').textContent='1';};
+$('refresh').onclick=loadVideos;
+const {data:{session}}=await supabase.auth.getSession();await showSession(session);
+</script></body></html>
