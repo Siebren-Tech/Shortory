@@ -262,7 +262,7 @@ function renderScriptStudio() {
           '<div class="form-actions"><button class="button button-primary" type="submit">Genereer script met AI <span>↗</span></button></div>' +
           '<p class="form-status" id="script-status" role="status"></p>' +
         '</form>' +
-      </section>' +
+      '</section>' +
       '<section class="panel script-output"><div class="script-output-head"><div><h2>Scriptvoorbeeld</h2><p class="panel-subtitle">Hook, scènes, afsluiting en bronzoektermen verschijnen hier.</p></div><button class="button button-secondary button-small" id="copy-script" type="button">Kopiëren</button></div>' +
         '<textarea id="script-preview" readonly placeholder="Je script verschijnt hier…"></textarea>' +
         '<p class="inline-hint">Bronnen zijn zoekvoorstellen, geen geverifieerde feitencontrole. Controleer oorspronkelijke bronnen voordat je publiceert.</p>' +
