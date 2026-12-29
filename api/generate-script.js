@@ -53,6 +53,17 @@ module.exports = async function handler(req, res) {
     const preferences = body.preferences && typeof body.preferences === "object" ? body.preferences : {};
     if (!ALLOWED_MODES.has(mode) || topic.length < 3) return send(res, 400, { error: "Vul een onderwerp van minimaal 3 tekens in." });
 
+    const today = new Date().toISOString().slice(0, 10);
+    const runsUrl = supabaseUrl.replace(/\/$/, "") + "/rest/v1/daily_generation_runs?select=id&user_id=eq." + encodeURIComponent(user.id) + "&run_date=eq." + today + "&limit=10";
+    const runsResponse = await fetch(runsUrl, {
+      headers: { apikey: supabaseAnonKey, Authorization: "Bearer " + token }
+    });
+    if (!runsResponse.ok) return send(res, 503, { error: "Je dagelijkse AI-gebruik kon niet worden gecontroleerd. Probeer het later opnieuw." });
+    const dailyRuns = await runsResponse.json();
+    if (Array.isArray(dailyRuns) && dailyRuns.length >= 10) {
+      return send(res, 429, { error: "Je hebt de dagelijkse AI-limiet van 10 generaties bereikt. Probeer het morgen opnieuw." });
+    }
+
     const context = {
       subjectArea: safeText(preferences.topic_context, 1000),
       audience: safeText(preferences.audience, 300),
@@ -136,6 +147,28 @@ module.exports = async function handler(req, res) {
       if (!result.title || !result.hook || result.scenes.length < 3 || !result.outro) {
         return send(res, 502, { error: "De AI leverde geen volledig script. Probeer het opnieuw." });
       }
+    }
+
+    const logResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/daily_generation_runs", {
+      method: "POST",
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({
+        user_id: user.id,
+        status: "completed",
+        requested_count: 1,
+        completed_count: 1,
+        started_at: new Date().toISOString(),
+        completed_at: new Date().toISOString()
+      })
+    });
+    if (!logResponse.ok) {
+      console.error("Could not record daily AI generation usage", logResponse.status);
+      return send(res, 503, { error: "De AI-uitvoer is gemaakt, maar het gebruik kon niet veilig worden geregistreerd. Probeer het later opnieuw." });
     }
 
     return send(res, 200, result);
