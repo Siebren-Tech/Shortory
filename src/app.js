@@ -161,7 +161,7 @@ async function loadProfile() {
 
 async function loadTemplate() {
   const { data, error } = await supabase.from("generation_templates")
-    .select("id,name,category_slug,language_code,tone,duration_seconds,visual_style,videos_per_run,auto_select_topic,enabled,created_at")
+    .select("id,name,category_slug,language_code,tone,audience,topic_context,duration_seconds,visual_style,videos_per_run,auto_select_topic,enabled,created_at")
     .eq("user_id", state.user.id)
     .order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) {
@@ -374,7 +374,7 @@ async function createIdea(form) {
     showToast("Genereren of opslaan is niet gelukt: " + friendlyError(error), "error");
   } finally {
     button.disabled = false;
-    button.textContent = "Idee bewaren ↗";
+    button.textContent = "Idee samenvatten met AI ↗";
   }
 }
 
