@@ -1,59 +1,325 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Videohub</title>
-<style>
-:root{color-scheme:dark;--bg:#09090f;--panel:#13131d;--line:#28283a;--muted:#9b9bb1;--purple:#8b5cf6;--text:#f4f3fa}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#30204e 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif}
-.wrap{max-width:1180px;margin:auto;padding:28px 22px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.brand{font-size:23px;font-weight:800;letter-spacing:-.7px}.brand span{color:#b79aff}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#c9c4da;font-size:12px}
-h1{font-size:32px;letter-spacing:-1px;margin:12px 0 6px}.sub{color:var(--muted);margin:0 0 24px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.panel,.stat{background:linear-gradient(145deg,#171724,#11111a);border:1px solid var(--line);border-radius:16px;padding:19px}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:8px}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;margin-top:16px}.panel h2{font-size:17px;margin:0 0 15px}.field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.field label{font-size:12px;color:#c3bfd0}.field input,.field select{background:#0b0b13;color:white;border:1px solid #343448;border-radius:9px;padding:11px;font:inherit;width:100%}button{background:var(--purple);border:0;color:white;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}button.secondary{background:#252538;border:1px solid #3b3b50}button:disabled{opacity:.55}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.list{display:grid;gap:9px}.item{background:#0d0d16;border:1px solid #272738;border-radius:10px;padding:12px}.item b{display:block;margin-bottom:4px}.tag{font-size:11px;color:#c8b7ff;background:#2a2040;padding:4px 8px;border-radius:20px}.auth{max-width:420px;margin:8vh auto}.hidden{display:none!important}.notice{font-size:13px;color:#b9b3c9;line-height:1.5}.error{color:#ff9eaa}.ok{color:#a7e7bf}footer{color:#77778d;font-size:12px;margin:24px 0 8px}
-@media(max-width:760px){.grid,.layout{grid-template-columns:1fr}.wrap{padding:18px 14px}h1{font-size:27px}}
-</style></head><body><main class="wrap">
-<header class="top"><div class="brand">video<span>hub</span></div><div class="pill">FACTS STUDIO · BETA</div></header>
-<section id="auth" class="auth panel"><h1>Welkom bij Videohub</h1><p class="sub">Log in om je videostudio te openen.</p>
-<div class="field"><label>E-mailadres</label><input id="email" type="email" autocomplete="email" placeholder="jij@voorbeeld.nl"></div>
-<div class="field"><label>Wachtwoord</label><input id="password" type="password" autocomplete="current-password" placeholder="Minimaal 8 tekens"></div>
-<div class="row"><button id="login">Inloggen</button><button id="signup" class="secondary">Account maken</button></div><p id="authmsg" class="notice"></p>
-</section>
-<section id="app" class="hidden">
-<div class="row" style="justify-content:space-between"><div><h1>Jouw studio</h1><p class="sub">Beheer je ideeën, formats en videoconcepten.</p></div><button id="logout" class="secondary">Uitloggen</button></div>
-<div class="grid">
-<div class="stat"><small>Videoconcepten</small><strong id="videoCount">0</strong><small>Opgeslagen in je account</small></div>
-<div class="stat"><small>Formats</small><strong id="templateCount">0</strong><small>Jouw generatie-instellingen</small></div>
-<div class="stat"><small>Dagdoel</small><strong>3</strong><small>Video's per dag · handmatige start</small></div>
-</div>
-<div class="layout">
-<section class="panel"><h2>Nieuw videoconcept</h2><p class="notice">Voeg een idee toe aan je Videohub-bibliotheek. Dit maakt een concept aan; er wordt nog geen video gerenderd of gepubliceerd.</p>
-<div class="field"><label>Titel / onderwerp</label><input id="topic" placeholder="Bijv. Waarom is de ruimte donker?"></div>
-<div class="field"><label>Videoformaat</label><select id="format"><option value="short">YouTube Short</option><option value="long">Lange video</option></select></div>
-<div class="field"><label>Doelgroep (optioneel)</label><input id="audience" placeholder="Bijv. nieuwsgierige kijkers"></div>
-<button id="addTopic">Concept opslaan</button><p id="topicmsg" class="notice"></p>
-</section>
-<section class="panel"><h2>Shorts-instellingen</h2><div class="field"><label>Categorie</label><select id="category"></select></div>
-<div class="field"><label>Video's per dag</label><select id="perday"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
-<div class="field"><label>Lengte</label><select id="duration"><option value="30">30 seconden</option><option value="45" selected>45 seconden</option><option value="60">60 seconden</option><option value="90">90 seconden</option></select></div>
-<div class="field"><label>Stijl</label><select id="visual"><option value="ai_images">AI-afbeeldingen</option><option value="motion_graphics">Motion graphics</option><option value="stock">Stockbeelden</option></select></div>
-<button id="saveTemplate">Instellingen opslaan</button><p id="templatemsg" class="notice"></p></section>
-</div>
-<section class="panel" style="margin-top:15px"><div class="row" style="justify-content:space-between"><h2>Recente concepten</h2><button id="refresh" class="secondary">Vernieuwen</button></div><div id="videos" class="list"><p class="muted">Laden…</p></div></section>
-</section>
-<footer>Videohub · Je gegevens zijn gekoppeld aan je eigen account. Publiceren blijft uitgeschakeld totdat je een video zelf hebt gecontroleerd en goedgekeurd.</footer>
-</main>
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const supabase=createClient('https://kgmsepilpayhtzklejjg.supabase.co','sb_publishable_OvuKS_Q8wyP5s5tqeBd16A_CqJtaGJS');
-const $=id=>document.getElementById(id);let user=null;
-function msg(id,text,cls='notice'){ $(id).textContent=text;$(id).className=cls; }
-async function showSession(session){user=session?.user||null;$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(user)await loadAll();}
-$('login').onclick=async()=>{msg('authmsg','Bezig met inloggen…');const {error}=await supabase.auth.signInWithPassword({email:$('email').value,password:$('password').value});msg('authmsg',error?.message||'Ingelogd.','notice');};
-$('signup').onclick=async()=>{msg('authmsg','Account wordt aangemaakt…');const {error}=await supabase.auth.signUp({email:$('email').value,password:$('password').value});msg('authmsg',error?.message||'Account aangemaakt. Controleer je e-mail als bevestiging vereist is.','notice');};
-$('logout').onclick=async()=>{await supabase.auth.signOut();};
-supabase.auth.onAuthStateChange((_event,session)=>{showSession(session);});
-async function loadAll(){await Promise.all([loadCategories(),loadVideos(),loadTemplate()]);}
-async function loadCategories(){const {data,error}=await supabase.from('fact_categories').select('slug,name').eq('enabled',true).order('name');if(error)return msg('templatemsg',error.message,'error');$('category').innerHTML=data.map(c=>'<option value="'+c.slug+'">'+c.name+'</option>').join('');}
-async function loadVideos(){const {data,error}=await supabase.from('videos').select('id,title,format,status,created_at').order('created_at',{ascending:false}).limit(12);if(error){$('videos').textContent=error.message;return;} $('videoCount').textContent=data.length;$('videos').innerHTML=data.length?data.map(v=>'<div class="item"><div class="row" style="justify-content:space-between"><b>'+escapeHtml(v.title)+'</b><span class="tag">'+(v.format==='short'?'Short':'Lang')+'</span></div><span class="muted">'+escapeHtml(v.status)+' · '+new Date(v.created_at).toLocaleDateString('nl-NL')+'</span></div>').join(''):'<p class="muted">Nog geen concepten. Maak hierboven je eerste concept.</p>';}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('addTopic').onclick=async()=>{const title=$('topic').value.trim();if(!title)return msg('topicmsg','Vul eerst een onderwerp in.');const format=$('format').value;const {data:idea,error:e1}=await supabase.from('topic_ideas').insert({user_id:user.id,topic:title,audience:$('audience').value||null,format,source:'manual',status:'selected'}).select('id').single();if(e1)return msg('topicmsg',e1.message,'error');const {error:e2}=await supabase.from('videos').insert({user_id:user.id,topic_idea_id:idea.id,title,format,language_code:'nl',target_duration_seconds:format==='short'?45:600,status:'draft',approval_required:true});if(e2)return msg('topicmsg','Idee opgeslagen, maar videoconcept niet: '+e2.message,'error');$('topic').value='';msg('topicmsg','Concept opgeslagen. Er is nog geen video gegenereerd.','ok');await loadVideos();};
-async function loadTemplate(){const {data,error}=await supabase.from('generation_templates').select('*').order('created_at',{ascending:false}).limit(1).maybeSingle();if(error)return;if(data){$('templateCount').textContent='1';$('category').value=data.category_slug;$('perday').value=String(data.videos_per_run);$('duration').value=String(data.duration_seconds);$('visual').value=data.visual_style;}else $('templateCount').textContent='0';}
-$('saveTemplate').onclick=async()=>{const payload={user_id:user.id,name:'Mijn feiten-Shorts',category_slug:$('category').value,language_code:'nl',tone:'enthusiastic',duration_seconds:Number($('duration').value),visual_style:$('visual').value,videos_per_run:Number($('perday').value),auto_select_topic:true,enabled:true};const {error}=await supabase.from('generation_templates').insert(payload);msg('templatemsg',error?.message||'Instellingen opgeslagen in je account.','notice');if(!error)$('templateCount').textContent='1';};
-$('refresh').onclick=loadVideos;
-const {data:{session}}=await supabase.auth.getSession();await showSession(session);
-</script></body></html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e9">
+  <meta name="description" content="Shortory — een rustige, doordachte werkplek voor ideeën, scripts en videoprojecten.">
+  <meta property="og:title" content="Shortory — jouw video studio">
+  <meta property="og:description" content="Van eerste idee tot een zorgvuldig voorbereid videoproject.">
+  <title>Shortory — jouw video studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:light;--bg:#f6f2eb;--paper:#fffdf9;--paper-2:#f0e9df;--ink:#252722;--muted:#77776f;--line:#e6dfd4;--accent:#b85f48;--accent-dark:#914a38;--accent-soft:#f5e5de;--sage:#667c68;--sage-soft:#e7eee5;--shadow:0 18px 55px rgba(57,44,31,.07);--radius:20px}
+    [data-theme="dark"]{color-scheme:dark;--bg:#191a18;--paper:#222420;--paper-2:#2b2d27;--ink:#f2eee6;--muted:#aaa99f;--line:#393b34;--accent:#d78369;--accent-dark:#e39a83;--accent-soft:#432e28;--sage:#9caf96;--sage-soft:#303a2e;--shadow:0 18px 55px rgba(0,0,0,.2)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px "DM Sans",sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px}
+    .hidden{display:none!important}.auth-shell{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;padding:28px;gap:28px;max-width:1500px;margin:auto}.auth-story{border-radius:28px;background:#282c26;color:#f8f2e8;padding:clamp(30px,6vw,82px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;min-height:690px}.auth-story:before,.auth-story:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;width:440px;height:440px;right:-140px;bottom:-110px}.auth-story:after{width:300px;height:300px;right:-70px;bottom:-40px}.auth-story>*{position:relative;z-index:1}.auth-story .wordmark{color:#fff}.auth-story h1{font:800 clamp(44px,6vw,76px)/1.04 Manrope,sans-serif;letter-spacing:-.06em;max-width:640px;margin:90px 0 22px}.auth-story h1 span{color:#e1a18c}.auth-story p{color:#d2d0c6;line-height:1.8;max-width:440px;font-size:16px}.story-foot{display:flex;gap:10px;align-items:center;color:#c7c7ba;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.auth-side{display:grid;place-items:center;padding:24px}.auth-card{width:min(100%,440px);padding:clamp(26px,4vw,48px);background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}.auth-card h2{font:800 30px Manrope,sans-serif;letter-spacing:-.04em;margin:0 0 8px}.auth-card>p{color:var(--muted);line-height:1.7;margin:0 0 28px}.auth-tabs{display:flex;background:var(--paper-2);border-radius:12px;padding:4px;margin-bottom:24px}.auth-tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px;border-radius:9px;font-weight:700}.auth-tabs button.active{background:var(--paper);color:var(--ink);box-shadow:0 2px 8px #0000000c}.field{display:grid;gap:8px;margin:16px 0}.field label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:13px 14px;min-height:46px;outline:none}.field textarea{resize:vertical;min-height:90px;line-height:1.6}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}.field input::placeholder,.field textarea::placeholder{color:color-mix(in srgb,var(--muted) 65%,transparent)}.primary{border:0;background:var(--accent);color:white;padding:13px 18px;border-radius:11px;font-weight:700;transition:transform .18s,background .18s}.primary:hover{background:var(--accent-dark);transform:translateY(-1px)}.primary:disabled{opacity:.55;cursor:wait;transform:none}.secondary{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:11px 15px;border-radius:11px;font-weight:700}.secondary:hover{background:var(--paper-2)}.full{width:100%}.auth-note,.helper{font-size:12px;line-height:1.65;color:var(--muted)}.auth-note{margin-top:20px}.message{min-height:20px;font-size:12px;line-height:1.5;color:var(--muted);margin:12px 0 0}.message.error{color:#c45c50}.message.success{color:var(--sage)}
+    .app-shell{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1680px;margin:auto}.sidebar{background:var(--paper);border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}.wordmark{display:flex;align-items:center;gap:11px;font:800 23px Manrope,sans-serif;letter-spacing:-.06em;color:var(--ink)}.mark{width:34px;height:34px;border-radius:11px;background:var(--accent);color:white;display:grid;place-items:center;font:800 17px Manrope;transform:rotate(-5deg)}.wordmark em{font-style:normal;color:var(--accent)}.side-label{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:42px 12px 12px}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--muted);padding:12px;border-radius:11px;text-align:left;font-weight:600}.nav button:hover{background:var(--bg);color:var(--ink)}.nav button.active{background:var(--accent-soft);color:var(--accent-dark)}.nav-ico{width:20px;text-align:center;font-size:16px}.sidebar-bottom{margin-top:auto}.plan-card{background:var(--paper-2);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:18px}.plan-card strong{display:block;font:700 13px Manrope;margin-bottom:5px}.plan-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}.profile-row{display:flex;align-items:center;gap:10px;padding:12px 6px 0;border-top:1px solid var(--line)}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sage-soft);color:var(--sage);font-weight:800}.profile-copy{min-width:0;flex:1}.profile-copy b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.profile-copy small{color:var(--muted);font-size:10px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);display:grid;place-items:center}.main{min-width:0;padding:30px clamp(20px,4vw,58px) 60px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}.crumb{font-size:12px;color:var(--muted)}.top-actions{display:flex;align-items:center;gap:10px}.page{display:none;animation:fade .25s ease}.page.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}.page-title{font:800 clamp(29px,3vw,40px)/1.12 Manrope,sans-serif;letter-spacing:-.055em;margin:9px 0 9px}.page-sub{color:var(--muted);margin:0;line-height:1.7}.welcome{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:28px}.welcome .primary{white-space:nowrap}.hero-card{position:relative;overflow:hidden;border-radius:22px;background:#e8d8c8;color:#292b25;padding:30px 34px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:190px}.hero-card:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #b85f4845;border-radius:50%;right:11%;top:-120px;box-shadow:0 0 0 26px #b85f4810,0 0 0 52px #b85f4809}.hero-copy{position:relative;z-index:1;max-width:540px}.hero-card .eyebrow{color:#98513f}.hero-card h2{font:800 clamp(25px,3vw,34px)/1.12 Manrope;letter-spacing:-.05em;margin:10px 0}.hero-card p{font-size:13px;line-height:1.7;color:#625b50;margin:0}.hero-decoration{position:relative;z-index:1;width:130px;height:130px;flex:none;border-radius:50%;background:#c77d65;display:grid;place-items:center;box-shadow:inset -12px -12px 0 #0000000c}.hero-decoration span{font:800 52px Manrope;color:#fff4e8;transform:rotate(-9deg)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}.stat-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:700}.stat-symbol{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}.stat strong{display:block;font:800 30px Manrope;letter-spacing:-.05em;margin:10px 0 2px}.stat small{font-size:11px;color:var(--muted)}.content-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:16px;margin-top:18px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.panel h2{font:800 17px Manrope;letter-spacing:-.03em;margin:0}.project-list{display:grid;gap:9px}.project-item{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}.project-icon{width:40px;height:40px;border-radius:12px;background:var(--paper-2);display:grid;place-items:center;color:var(--accent);font-size:17px;flex:none}.project-info{flex:1;min-width:0}.project-info b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.project-info small{color:var(--muted);font-size:11px}.status{font-size:10px;font-weight:700;border-radius:30px;padding:6px 9px;background:var(--sage-soft);color:var(--sage);white-space:nowrap}.status.pending{background:var(--accent-soft);color:var(--accent-dark)}.empty{padding:30px 15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}.quick-list{display:grid;gap:12px}.quick{display:flex;gap:11px;align-items:flex-start}.quick-mark{width:30px;height:30px;border-radius:9px;background:var(--sage-soft);color:var(--sage);display:grid;place-items:center;flex:none}.quick b{font-size:12px;display:block;margin:1px 0 4px}.quick p{font-size:11px;color:var(--muted);line-height:1.6;margin:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.form-grid .wide{grid-column:1/-1}.form-actions{display:flex;align-items:center;gap:12px;margin-top:18px}.notice-card{background:var(--sage-soft);border-radius:13px;padding:13px 15px;color:var(--sage);font-size:11px;line-height:1.65;margin-top:16px}.section-gap{margin-top:18px}.script-output{font:12px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace}.page-intro{margin-bottom:25px}.settings-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}.toggle-row:last-child{border:0}.toggle-row b{font-size:12px}.toggle-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.toast{position:fixed;right:24px;bottom:24px;z-index:20;background:var(--ink);color:var(--paper);padding:13px 17px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;max-width:min(420px,calc(100vw - 32px));opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:none}.mobile-brand{display:none}
+    @media(max-width:1050px){.app-shell{grid-template-columns:210px minmax(0,1fr)}.content-grid{grid-template-columns:1fr}.sidebar{padding:24px 13px}.main{padding:26px 26px 50px}}
+    @media(max-width:720px){.auth-shell{grid-template-columns:1fr;padding:12px}.auth-story{min-height:290px;padding:25px;border-radius:20px}.auth-story h1{font-size:42px;margin:48px 0 12px}.auth-story p{font-size:13px}.auth-side{padding:10px 2px 22px}.auth-card{padding:25px}.app-shell{display:block;padding-bottom:72px}.sidebar{position:fixed;z-index:10;bottom:0;top:auto;left:0;right:0;width:100%;height:auto;min-height:0;padding:7px 10px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);display:block}.sidebar>.wordmark,.sidebar>.side-label,.sidebar>.sidebar-bottom{display:none}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.nav button{display:grid;justify-items:center;gap:3px;padding:7px 3px;font-size:10px}.nav-ico{font-size:17px}.main{padding:20px 16px 35px}.topbar{margin-bottom:26px}.welcome{align-items:flex-start;flex-direction:column}.welcome .primary{width:100%}.hero-card{padding:23px;min-height:180px}.hero-decoration{width:80px;height:80px}.hero-decoration span{font-size:34px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:25px}.stat small{font-size:10px}.stat-head{font-size:10px}.stat-symbol{width:24px;height:24px}.panel{padding:17px}.settings-columns{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.top-actions .crumb{display:none}}
+    @media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.hero-decoration{display:none}.project-item{gap:9px}.status{font-size:9px;padding:5px 7px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <section id="authView" class="auth-shell">
+    <div class="auth-story">
+      <div class="wordmark"><span class="mark">s</span><span>short<em>ory</em></span></div>
+      <div><div class="eyebrow">Een studio voor makers</div><h1>Van eerste gedachte naar <span>sterk verhaal.</span></h1><p>Een rustige plek om ideeën te verzamelen, scripts uit te werken en je videoprojecten met aandacht op te bouwen.</p></div>
+      <div class="story-foot"><span>✳</span> Minder ruis. Meer verhaal.</div>
+    </div>
+    <div class="auth-side">
+      <div class="auth-card">
+        <div class="eyebrow">Welkom bij Shortory</div><h2 id="authHeading">Fijn dat je er bent.</h2><p id="authDescription">Log in om verder te werken aan je volgende video.</p>
+        <div class="auth-tabs"><button id="loginTab" class="active" type="button">Inloggen</button><button id="signupTab" type="button">Account maken</button></div>
+        <form id="authForm">
+          <div class="field"><label for="email">E-mailadres</label><input id="email" type="email" autocomplete="email" placeholder="jij@voorbeeld.nl" required></div>
+          <div class="field"><label for="password">Wachtwoord</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="Minimaal 8 tekens" required></div>
+          <button id="authSubmit" class="primary full" type="submit">Inloggen</button>
+        </form>
+        <p id="authMessage" class="message" aria-live="polite"></p>
+        <p class="auth-note">Je projecten zijn gekoppeld aan je eigen account. Je houdt zelf de controle over wat je opslaat en deelt.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="wordmark"><span class="mark">s</span><span>short<em>ory</em></span></div>
+      <div class="side-label">Werkruimte</div>
+      <nav class="nav" aria-label="Hoofdnavigatie">
+        <button class="active" data-page="overview"><span class="nav-ico">⌂</span><span>Overzicht</span></button>
+        <button data-page="projects"><span class="nav-ico">▤</span><span>Projecten</span></button>
+        <button data-page="script"><span class="nav-ico">✎</span><span>Scriptstudio</span></button>
+        <button data-page="settings"><span class="nav-ico">⚙</span><span>Instellingen</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="plan-card"><strong>Je creatieve werkplek</strong><p>Je ideeën en concepten staan overzichtelijk bij elkaar. Nieuwe AI- en renderfuncties volgen in volgende ontwikkelfases.</p></div>
+        <div class="profile-row"><div class="avatar" id="avatarInitial">S</div><div class="profile-copy"><b id="profileEmail">Account</b><small>Persoonlijke studio</small></div><button id="logout" class="icon-btn" type="button" aria-label="Uitloggen" title="Uitloggen">↗</button></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="crumb">Shortory <span aria-hidden="true">/</span> <strong id="breadcrumb">Overzicht</strong></div><div class="top-actions"><button id="themeToggle" class="icon-btn" type="button" aria-label="Thema wisselen" title="Thema wisselen">◐</button><button id="topLogout" class="secondary" type="button">Uitloggen</button></div></header>
+
+      <section id="page-overview" class="page active">
+        <div class="welcome"><div><div class="eyebrow">Jouw creatieve werkruimte</div><h1 class="page-title">Goed om je weer te zien.</h1><p class="page-sub">Een helder overzicht van waar je aan werkt en wat de volgende stap kan zijn.</p></div><button class="primary" data-go="projects" type="button">＋ Nieuw project</button></div>
+        <div class="hero-card"><div class="hero-copy"><div class="eyebrow">Begin met een goed idee</div><h2>Elk sterk verhaal begint ergens.</h2><p>Leg een onderwerp vast. Je kunt het later uitwerken tot een script en een compleet videoproject.</p></div><div class="hero-decoration" aria-hidden="true"><span>✳</span></div></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-head"><span>Projecten</span><span class="stat-symbol">▤</span></div><strong id="videoCount">—</strong><small>Opgeslagen in je studio</small></div>
+          <div class="stat"><div class="stat-head"><span>Formats</span><span class="stat-symbol">◫</span></div><strong id="templateCount">—</strong><small>Persoonlijke instellingen</small></div>
+          <div class="stat"><div class="stat-head"><span>Volgende stap</span><span class="stat-symbol">↗</span></div><strong style="font-size:20px">Maken</strong><small>Werk je volgende idee uit</small></div>
+        </div>
+        <div class="content-grid">
+          <section class="panel"><div class="panel-head"><h2>Recent werk</h2><button class="secondary" data-go="projects" type="button">Alle projecten</button></div><div id="recentProjects" class="project-list"><div class="empty">Je projecten worden geladen…</div></div></section>
+          <section class="panel"><div class="panel-head"><h2>Een goede start</h2></div><div class="quick-list">
+            <div class="quick"><span class="quick-mark">01</span><div><b>Vang je idee</b><p>Begin met een onderwerp dat je zelf interessant vindt.</p></div></div>
+            <div class="quick"><span class="quick-mark">02</span><div><b>Geef het vorm</b><p>Kies een format en bepaal voor wie je het verhaal maakt.</p></div></div>
+            <div class="quick"><span class="quick-mark">03</span><div><b>Werk je script uit</b><p>Gebruik de scriptstudio om je verhaal overzichtelijk op te bouwen.</p></div></div>
+          </div></section>
+        </div>
+      </section>
+
+      <section id="page-projects" class="page">
+        <div class="page-intro"><div class="eyebrow">Bibliotheek</div><h1 class="page-title">Projecten</h1><p class="page-sub">Bewaar ideeën en houd je videoconcepten op één plek bij.</p></div>
+        <div class="content-grid">
+          <section class="panel"><div class="panel-head"><h2>Nieuw videoconcept</h2></div><p class="helper">Dit bewaart een project in je bibliotheek. Er wordt nog geen video gegenereerd of gepubliceerd.</p>
+            <form id="topicForm">
+              <div class="field"><label for="topic">Titel of onderwerp</label><input id="topic" maxlength="180" placeholder="Bijv. Waarom is de oceaan blauw?" required></div>
+              <div class="form-grid"><div class="field"><label for="format">Videoformaat</label><select id="format"><option value="short">YouTube Short</option><option value="long">Lange video</option></select></div><div class="field"><label for="audience">Doelgroep</label><input id="audience" maxlength="120" placeholder="Bijv. nieuwsgierige kijkers"></div></div>
+              <div class="form-actions"><button id="addTopic" class="primary" type="submit">Concept opslaan</button></div><p id="topicMessage" class="message" aria-live="polite"></p>
+            </form>
+            <div class="notice-card">Je houdt de controle: een opgeslagen concept is nog geen gerenderde of gepubliceerde video.</div>
+          </section>
+          <section class="panel"><div class="panel-head"><h2>Je workflow</h2></div><div class="quick-list">
+            <div class="quick"><span class="quick-mark">✦</span><div><b>Idee vastleggen</b><p>Een onderwerp wordt als idee en als videoconcept opgeslagen.</p></div></div>
+            <div class="quick"><span class="quick-mark">✎</span><div><b>Script voorbereiden</b><p>Werk de inhoud uit in de Scriptstudio.</p></div></div>
+            <div class="quick"><span class="quick-mark">✓</span><div><b>Zelf controleren</b><p>Controleer inhoud en bronnen voordat je iets publiceert.</p></div></div>
+          </div></section>
+        </div>
+        <section class="panel section-gap"><div class="panel-head"><h2>Alle projecten</h2><button id="refresh" class="secondary" type="button">Vernieuwen</button></div><div id="allProjects" class="project-list"><div class="empty">Je projecten worden geladen…</div></div></section>
+      </section>
+
+      <section id="page-script" class="page">
+        <div class="page-intro"><div class="eyebrow">Van gedachte naar verhaal</div><h1 class="page-title">Scriptstudio</h1><p class="page-sub">Bouw een helder script op met je eigen gecontroleerde feiten.</p></div>
+        <section class="panel">
+          <div class="notice-card" style="margin-top:0;margin-bottom:18px">Dit is een handmatige scriptopbouw. Shortory verzint hier geen feiten en controleert bronnen nog niet automatisch. Verifieer de inhoud zelf.</div>
+          <form id="scriptForm">
+            <div class="field"><label for="scriptTitle">Titel of onderwerp</label><input id="scriptTitle" maxlength="180" placeholder="Bijv. Drie bijzondere feiten over de ruimte" required></div>
+            <div class="field"><label for="scriptHook">Openingszin</label><input id="scriptHook" maxlength="500" placeholder="Een zin die nieuwsgierig maakt…" required></div>
+            <div class="form-grid">
+              <div class="field"><label for="fact1">Feit 1 — gecontroleerd</label><textarea id="fact1" maxlength="1800" placeholder="Schrijf een feit dat je hebt gecontroleerd…" required></textarea></div>
+              <div class="field"><label for="fact2">Feit 2 — gecontroleerd</label><textarea id="fact2" maxlength="1800" placeholder="Schrijf een tweede gecontroleerd feit…" required></textarea></div>
+              <div class="field wide"><label for="fact3">Feit 3 — gecontroleerd</label><textarea id="fact3" maxlength="1800" placeholder="Schrijf een derde gecontroleerd feit…" required></textarea></div>
+            </div>
+            <div class="field"><label for="scriptOutro">Afsluiting</label><input id="scriptOutro" maxlength="500" value="Welk feit vond jij het meest bijzonder?"></div>
+            <div class="form-actions"><button id="makeScript" class="primary" type="submit">Script opbouwen en opslaan</button></div><p id="scriptMessage" class="message" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="panel section-gap"><div class="panel-head"><h2>Scriptvoorbeeld</h2><button id="copyScript" class="secondary" type="button">Kopieer tekst</button></div><textarea id="scriptOutput" class="script-output" rows="15" placeholder="Je opgebouwde script verschijnt hier…" readonly></textarea></section>
+      </section>
+
+      <section id="page-settings" class="page">
+        <div class="page-intro"><div class="eyebrow">Jouw voorkeuren</div><h1 class="page-title">Instellingen</h1><p class="page-sub">Pas de basisinstellingen van je videoprojecten aan.</p></div>
+        <div class="settings-columns">
+          <section class="panel"><div class="panel-head"><h2>Video-instellingen</h2></div>
+            <form id="templateForm">
+              <div class="field"><label for="category">Categorie</label><select id="category"><option value="">Categorieën laden…</option></select></div>
+              <div class="field"><label for="perday">Concepten per run</label><select id="perday"><option value="1">1 concept</option><option value="2">2 concepten</option><option value="3">3 concepten</option><option value="4">4 concepten</option><option value="5">5 concepten</option></select></div>
+              <div class="field"><label for="duration">Gewenste videolengte</label><select id="duration"><option value="30">30 seconden</option><option value="45">45 seconden</option><option value="60">60 seconden</option><option value="90">90 seconden</option></select></div>
+              <div class="field"><label for="visual">Beeldstijl</label><select id="visual"><option value="ai_images">AI-afbeeldingen</option><option value="motion_graphics">Motion graphics</option><option value="stock">Stockbeelden</option><option value="mixed">Combinatie</option></select></div>
+              <button id="saveTemplate" class="primary" type="submit">Instellingen bewaren</button><p id="templateMessage" class="message" aria-live="polite"></p>
+            </form>
+          </section>
+          <section class="panel"><div class="panel-head"><h2>Weergave</h2></div>
+            <div class="toggle-row"><div><b>Donker thema</b><small>Schakel tussen licht en donker.</small></div><button id="settingsTheme" class="secondary" type="button">Thema wisselen</button></div>
+            <div class="toggle-row"><div><b>Account</b><small id="settingsEmail">Je bent ingelogd.</small></div><button id="settingsLogout" class="secondary" type="button">Uitloggen</button></div>
+            <div class="notice-card">Je videoprojecten blijven gekoppeld aan je eigen account. Gevoelige publicatie- en AI-functies worden pas geactiveerd wanneer de bijbehorende beveiliging en serverprocessen zijn ingericht.</div>
+          </section>
+        </div>
+      </section>
+      <footer style="color:var(--muted);font-size:11px;margin:28px 0 0">Shortory · Een werkplek voor ideeën, scripts en videoprojecten.</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    const SUPABASE_URL = 'https://kgmsepilpayhtzklejjg.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_OvuKS_Q8wyP5s5tqeBd16A_CqJtaGJS';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const $ = (id) => document.getElementById(id);
+    const state = { user: null, templateId: null, authMode: 'login', busy: false, toastTimer: null, page: 'overview' };
+    const labels = { draft: 'Concept', idea: 'Idee', selected: 'Geselecteerd', queued: 'In wachtrij', processing: 'In bewerking', ready: 'Klaar voor controle', approved: 'Goedgekeurd', published: 'Gepubliceerd', failed: 'Mislukt' };
+    function setMessage(id, text, type = '') { const el = $(id); if (!el) return; el.textContent = text || ''; el.className = 'message' + (type ? ' ' + type : ''); }
+    function toast(text) { const el = $('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer = setTimeout(() => el.classList.remove('show'), 3200); }
+    function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function formatDate(value) { if (!value) return ''; return new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',year:'numeric'}).format(new Date(value)); }
+    function friendlyError(error) {
+      const message = error?.message || 'Er ging iets mis. Probeer het opnieuw.';
+      if (/Invalid login credentials/i.test(message)) return 'E-mailadres of wachtwoord klopt niet.';
+      if (/User already registered/i.test(message)) return 'Er bestaat al een account met dit e-mailadres.';
+      if (/Password should be at least/i.test(message)) return 'Gebruik een wachtwoord van minimaal 8 tekens.';
+      if (/Email not confirmed/i.test(message)) return 'Bevestig eerst je e-mailadres via de e-mail die je hebt ontvangen.';
+      return message;
+    }
+    function setBusy(button, busy, label) { if (!button) return; button.disabled = busy; if (busy) { button.dataset.original = button.textContent; button.textContent = label || 'Bezig…'; } else if (button.dataset.original) { button.textContent = button.dataset.original; delete button.dataset.original; } }
+    function applyTheme(theme) { document.documentElement.dataset.theme = theme; try { localStorage.setItem('shortory-theme', theme); } catch {} }
+    function initTheme() { let theme = 'light'; try { theme = localStorage.getItem('shortory-theme') || 'light'; } catch {} applyTheme(theme); }
+    function switchTheme() { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }
+    function navigate(page) {
+      state.page = page;
+      document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === 'page-' + page));
+      document.querySelectorAll('.nav [data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+      $('breadcrumb').textContent = ({overview:'Overzicht',projects:'Projecten',script:'Scriptstudio',settings:'Instellingen'})[page] || 'Overzicht';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const login = mode === 'login';
+      $('loginTab').classList.toggle('active', login); $('signupTab').classList.toggle('active', !login);
+      $('authHeading').textContent = login ? 'Fijn dat je er bent.' : 'Begin met Shortory.';
+      $('authDescription').textContent = login ? 'Log in om verder te werken aan je volgende video.' : 'Maak je account aan en richt je eigen creatieve werkplek in.';
+      $('authSubmit').textContent = login ? 'Inloggen' : 'Account maken';
+      $('password').autocomplete = login ? 'current-password' : 'new-password';
+      setMessage('authMessage','');
+    }
+    async function showSession(session) {
+      const user = session?.user || null;
+      state.user = user;
+      $('authView').classList.toggle('hidden', !!user);
+      $('appView').classList.toggle('hidden', !user);
+      if (!user) return;
+      const email = user.email || 'Mijn account';
+      $('profileEmail').textContent = email; $('settingsEmail').textContent = email;
+      $('avatarInitial').textContent = email.charAt(0).toUpperCase();
+      await loadAll();
+    }
+    async function handleAuth(event) {
+      event.preventDefault();
+      if (state.busy) return;
+      const email = $('email').value.trim(), password = $('password').value;
+      if (!email || password.length < 8) return setMessage('authMessage','Vul een geldig e-mailadres en een wachtwoord van minimaal 8 tekens in.','error');
+      state.busy = true; setBusy($('authSubmit'),true,state.authMode === 'login' ? 'Inloggen…' : 'Account maken…');
+      setMessage('authMessage', state.authMode === 'login' ? 'Je wordt ingelogd…' : 'Je account wordt aangemaakt…');
+      try {
+        const result = state.authMode === 'login'
+          ? await supabase.auth.signInWithPassword({email,password})
+          : await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.href}});
+        if (result.error) throw result.error;
+        if (state.authMode === 'signup' && !result.data.session) setMessage('authMessage','Je account is aangemaakt. Controleer je inbox om je e-mailadres te bevestigen.','success');
+        else setMessage('authMessage','Je bent ingelogd.','success');
+      } catch (error) { setMessage('authMessage',friendlyError(error),'error'); }
+      finally { state.busy = false; setBusy($('authSubmit'),false); }
+    }
+    async function logout() { const {error} = await supabase.auth.signOut(); if (error) toast(friendlyError(error)); }
+    function renderProjects(rows, targetId) {
+      const target = $(targetId);
+      if (!rows?.length) { target.innerHTML = '<div class="empty">Nog geen projecten opgeslagen.<br>Je eerste idee kan hier beginnen.</div>'; return; }
+      target.innerHTML = rows.map(row => {
+        const status = labels[row.status] || row.status || 'Concept';
+        const pending = !['approved','published','ready'].includes(row.status);
+        return '<article class="project-item"><div class="project-icon">✳</div><div class="project-info"><b>' + escapeHtml(row.title) + '</b><small>' + (row.format === 'short' ? 'YouTube Short' : 'Lange video') + ' · ' + escapeHtml(formatDate(row.created_at)) + '</small></div><span class="status ' + (pending ? 'pending' : '') + '">' + escapeHtml(status) + '</span></article>';
+      }).join('');
+    }
+    async function loadVideos() {
+      const {data,error} = await supabase.from('videos').select('id,title,format,status,created_at').order('created_at',{ascending:false}).limit(40);
+      if (error) { $('recentProjects').textContent = friendlyError(error); $('allProjects').textContent = friendlyError(error); return; }
+      const rows = data || [];
+      $('videoCount').textContent = String(rows.length);
+      renderProjects(rows.slice(0,5),'recentProjects'); renderProjects(rows,'allProjects');
+    }
+    async function loadCategories() {
+      const {data,error} = await supabase.from('fact_categories').select('slug,name').eq('enabled',true).order('name');
+      if (error) { setMessage('templateMessage',friendlyError(error),'error'); return; }
+      const select = $('category'); select.replaceChildren();
+      (data || []).forEach(category => { const option = document.createElement('option'); option.value = category.slug; option.textContent = category.name; select.append(option); });
+      if (!data?.length) { const option = document.createElement('option'); option.value = ''; option.textContent = 'Geen categorieën beschikbaar'; select.append(option); }
+    }
+    async function loadTemplate() {
+      const {data,error} = await supabase.from('generation_templates').select('id,category_slug,videos_per_run,duration_seconds,visual_style').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if (error) { setMessage('templateMessage',friendlyError(error),'error'); return; }
+      state.templateId = data?.id || null;
+      $('templateCount').textContent = data ? '1' : '0';
+      if (data) { $('category').value = data.category_slug; $('perday').value = String(data.videos_per_run); $('duration').value = String(data.duration_seconds); $('visual').value = data.visual_style; }
+    }
+    async function loadAll() {
+      await Promise.all([loadCategories(),loadVideos(),loadTemplate()]);
+    }
+    async function saveTopic(event) {
+      event.preventDefault();
+      const button = $('addTopic'), title = $('topic').value.trim();
+      if (!title) return setMessage('topicMessage','Vul eerst een titel of onderwerp in.','error');
+      setBusy(button,true,'Opslaan…'); setMessage('topicMessage','Je concept wordt opgeslagen…');
+      try {
+        const format = $('format').value;
+        const {data:idea,error:ideaError} = await supabase.from('topic_ideas').insert({user_id:state.user.id,topic:title,audience:$('audience').value.trim() || null,format,source:'manual',status:'selected'}).select('id').single();
+        if (ideaError) throw ideaError;
+        const {error:videoError} = await supabase.from('videos').insert({user_id:state.user.id,topic_idea_id:idea.id,title,format,language_code:'nl',target_duration_seconds:format === 'short' ? 45 : 600,status:'draft',approval_required:true});
+        if (videoError) { setMessage('topicMessage','Het idee is bewaard, maar het videoproject kon niet worden aangemaakt: ' + friendlyError(videoError),'error'); return; }
+        $('topicForm').reset(); setMessage('topicMessage','Je concept staat in je projecten. Er is nog geen video gegenereerd.','success'); toast('Concept opgeslagen'); await loadVideos();
+      } catch (error) { setMessage('topicMessage',friendlyError(error),'error'); }
+      finally { setBusy(button,false); }
+    }
+    async function saveTemplate(event) {
+      event.preventDefault();
+      const button = $('saveTemplate');
+      const payload = {user_id:state.user.id,name:'Mijn Shortory-format',category_slug:$('category').value,language_code:'nl',tone:'enthusiastic',duration_seconds:Number($('duration').value),visual_style:$('visual').value,videos_per_run:Number($('perday').value),auto_select_topic:true,enabled:true};
+      if (!payload.category_slug) return setMessage('templateMessage','Kies eerst een categorie.','error');
+      setBusy(button,true,'Bewaren…');
+      try {
+        const result = state.templateId
+          ? await supabase.from('generation_templates').update(payload).eq('id',state.templateId).select('id').single()
+          : await supabase.from('generation_templates').insert(payload).select('id').single();
+        if (result.error) throw result.error;
+        state.templateId = result.data.id; $('templateCount').textContent = '1';
+        setMessage('templateMessage','Je instellingen zijn opgeslagen.','success'); toast('Instellingen bewaard');
+      } catch (error) { setMessage('templateMessage',friendlyError(error),'error'); }
+      finally { setBusy(button,false); }
+    }
+    async function buildScript(event) {
+      event.preventDefault();
+      const button = $('makeScript'), title = $('scriptTitle').value.trim(), hook = $('scriptHook').value.trim();
+      const facts = [$('fact1').value.trim(),$('fact2').value.trim(),$('fact3').value.trim()], outro = $('scriptOutro').value.trim();
+      if (!title || !hook || facts.some(value => !value)) return setMessage('scriptMessage','Vul de titel, openingszin en drie gecontroleerde feiten in.','error');
+      const script = [title.toUpperCase(),'','OPENING',hook,'','FEIT 1',facts[0],'','FEIT 2',facts[1],'','FEIT 3',facts[2],'','AFSLUITING',outro].join('\n');
+      $('scriptOutput').value = script; setBusy(button,true,'Opslaan…'); setMessage('scriptMessage','Je script wordt als concept opgeslagen…');
+      try {
+        const {data:video,error} = await supabase.from('videos').insert({user_id:state.user.id,title,script,format:'short',status:'draft',language_code:'nl',target_duration_seconds:45,approval_required:true}).select('id').single();
+        if (error) throw error;
+        const sceneTexts = [hook,...facts,outro];
+        const scenes = sceneTexts.map((text,index) => ({video_id:video.id,user_id:state.user.id,scene_number:index+1,narration:text,caption:text,duration_seconds:index===0?5:8}));
+        const {error:sceneError} = await supabase.from('video_scenes').insert(scenes);
+        if (sceneError) { setMessage('scriptMessage','Het script is bewaard, maar de scènes konden niet worden opgeslagen: ' + friendlyError(sceneError),'error'); return; }
+        setMessage('scriptMessage','Script en vijf scènes opgeslagen als concept. Controleer feiten en bronnen zelf.','success'); toast('Script opgeslagen'); await loadVideos();
+      } catch (error) { setMessage('scriptMessage','Het script staat hierboven, maar opslaan is mislukt: ' + friendlyError(error),'error'); }
+      finally { setBusy(button,false); }
+    }
+    async function copyScript() {
+      const text = $('scriptOutput').value;
+      if (!text) return toast('Er staat nog geen script klaar.');
+      try { await navigator.clipboard.writeText(text); toast('Script gekopieerd'); }
+      catch { $('scriptOutput').focus(); $('scriptOutput').select(); toast('Selecteer en kopieer de tekst handmatig.'); }
+    }
+    document.querySelectorAll('.nav [data-page]').forEach(button => button.addEventListener('click',() => navigate(button.dataset.page)));
+    document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click',() => navigate(button.dataset.go)));
+    $('loginTab').addEventListener('click',() => setAuthMode('login'));
+    $('signupTab').addEventListener('click',() => setAuthMode('signup'));
+    $('authForm').addEventListener('submit',handleAuth);
+    $('topicForm').addEventListener('submit',saveTopic);
+    $('templateForm').addEventListener('submit',saveTemplate);
+    $('scriptForm').addEventListener('submit',buildScript);
+    $('refresh').addEventListener('click',loadVideos);
+    $('copyScript').addEventListener('click',copyScript);
+    ['themeToggle','settingsTheme'].forEach(id => $(id).addEventListener('click',switchTheme));
+    ['logout','topLogout','settingsLogout'].forEach(id => $(id).addEventListener('click',logout));
+    initTheme();
+    const {data:{session},error:sessionError} = await supabase.auth.getSession();
+    if (sessionError) setMessage('authMessage',friendlyError(sessionError),'error');
+    await showSession(session);
+    supabase.auth.onAuthStateChange((_event,nextSession) => { queueMicrotask(() => showSession(nextSession)); });
+  </script>
+</body>
+</html>
