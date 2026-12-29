@@ -255,7 +255,7 @@ function renderProjects() {
 function renderScriptStudio() {
   return pageHeading("VAN IDEE NAAR VERHAAL", "Scriptstudio.", "Vul alleen je onderwerp in. Shortory maakt een eerste scriptvoorstel.") +
     '<div class="script-layout">' +
-      '<section class="panel"><div class="panel-head"><div><h2>Nieuw script</h2><p class="panel-subtitle">Vul je verhaal stap voor stap in.</p></div></div>' +
+      '<section class="panel"><div class="panel-head"><div><h2>Nieuw script</h2><p class="panel-subtitle">Vul alleen je onderwerp in.</p></div></div>' +
         '<form id="script-form" class="script-form">' +
           '<label class="field"><span>Onderwerp</span><textarea name="topic" maxlength="1200" placeholder="Bijv. Waarom octopussen zo bijzonder intelligent zijn" required></textarea></label>' +
           '<label class="field"><span>Formaat</span><select name="format"><option value="short">YouTube Short</option><option value="long">Lange video</option></select></label>' +
@@ -266,14 +266,6 @@ function renderScriptStudio() {
       <section class="panel script-output"><div class="script-output-head"><div><h2>Scriptvoorbeeld</h2><p class="panel-subtitle">Hook, scènes, afsluiting en bronzoektermen verschijnen hier.</p></div><button class="button button-secondary button-small" id="copy-script" type="button">Kopiëren</button></div>' +
         '<textarea id="script-preview" readonly placeholder="Je script verschijnt hier…"></textarea>' +
         '<p class="inline-hint">Bronnen zijn zoekvoorstellen, geen geverifieerde feitencontrole. Controleer oorspronkelijke bronnen voordat je publiceert.</p>' +
-      '</section>' +
-    '</div>';
-}
-
-
-      '<section class="panel script-output"><div class="script-output-head"><div><h2>Scriptvoorbeeld</h2><p class="panel-subtitle">Je tekst verschijnt hier na het opbouwen.</p></div><button class="button button-secondary button-small" id="copy-script" type="button">Kopiëren</button></div>' +
-        '<textarea id="script-preview" readonly placeholder="Je script verschijnt hier…"></textarea>' +
-        '<p class="inline-hint">Dit is een structuurhulp, geen automatische feitencontrole. Controleer beweringen en voeg betrouwbare bronnen toe voordat je publiceert.</p>' +
       '</section>' +
     '</div>';
 }
@@ -293,8 +285,8 @@ function renderSettings() {
           '<label class="field"><span>Je voornaam</span><input name="display_name" maxlength="60" value="' + escapeHTML(profile.display_name || "") + '" placeholder="Hoe wil je genoemd worden?"></label>' +
           '<label class="field"><span>Waar gaan je video’s over?</span><textarea name="topic_context" maxlength="1000" placeholder="Beschrijf je vaste onderwerpen…">' + escapeHTML(template.topic_context || "") + '</textarea></label>' +
           '<label class="field"><span>Doelgroep</span><input name="audience" maxlength="300" value="' + escapeHTML(template.audience || "") + '" placeholder="Bijv. nieuwsgierige kijkers"></label>' +
-          '<label class="field"><span>Toon</span><select name="tone"><option value="enthusiastic">Enthousiast</option><option value="calm">Rustig</option><option value="documentary">Documentair</option><option value="humorous">Humoristisch</option><option value="educational">Educatief</option></select></label>' +
-          '<label class="field"><span>Taal</span><select name="language_code"><option value="nl">Nederlands</option><option value="en">Engels</option><option value="de">Duits</option><option value="fr">Frans</option></select></label>' +
+          '<label class="field"><span>Toon</span><select name="tone"><option value="enthusiastic"' + ((template.tone || "enthusiastic") === "enthusiastic" ? " selected" : "") + '>Enthousiast</option><option value="calm"' + (template.tone === "calm" ? " selected" : "") + '>Rustig</option><option value="documentary"' + (template.tone === "documentary" ? " selected" : "") + '>Documentair</option><option value="humorous"' + (template.tone === "humorous" ? " selected" : "") + '>Humoristisch</option><option value="educational"' + (template.tone === "educational" ? " selected" : "") + '>Educatief</option></select></label>' +
+          '<label class="field"><span>Taal</span><select name="language_code"><option value="nl"' + ((template.language_code || "nl") === "nl" ? " selected" : "") + '>Nederlands</option><option value="en"' + ((template.language_code || "nl") === "en" ? " selected" : "") + '>Engels</option><option value="de"' + ((template.language_code || "nl") === "de" ? " selected" : "") + '>Duits</option><option value="fr"' + ((template.language_code || "nl") === "fr" ? " selected" : "") + '>Frans</option></select></label>' +
           '<label class="field"><span>Naam van je template</span><input name="name" maxlength="100" value="' + escapeHTML(template.name || "Mijn Shortory-format") + '" required></label>' +
           '<label class="field"><span>Onderwerpcategorie</span><select name="category_slug" required>' + categoryOptions(category) + '</select></label>' +
           '<div class="form-row"><label class="field"><span>Gewenste lengte</span><select name="duration_seconds"><option value="30"' + (template.duration_seconds === 30 ? " selected" : "") + '>30 seconden</option><option value="45"' + (!template.duration_seconds || template.duration_seconds === 45 ? " selected" : "") + '>45 seconden</option><option value="60"' + (template.duration_seconds === 60 ? " selected" : "") + '>60 seconden</option><option value="90"' + (template.duration_seconds === 90 ? " selected" : "") + '>90 seconden</option></select></label>' +
