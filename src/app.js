@@ -66,7 +66,7 @@ function setTheme(theme) {
 function initTheme() {
   let saved = "";
   try { saved = localStorage.getItem("shortory-theme") || ""; } catch {}
-  setTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  setTheme(saved || "dark");
 }
 
 function setAuthMode(mode) {
