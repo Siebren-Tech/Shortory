@@ -8,6 +8,7 @@ const state = {
   videos: [],
   categories: [],
   template: null,
+  profile: null,
   authMode: "login",
   search: "",
   filter: "all"
@@ -124,7 +125,7 @@ async function handleSession(session) {
 }
 
 async function loadWorkspace() {
-  await Promise.all([loadCategories(), loadVideos(), loadTemplate()]);
+  await Promise.all([loadCategories(), loadVideos(), loadTemplate(), loadProfile()]);
   $("#nav-project-count").textContent = String(state.videos.length);
 }
 
@@ -151,6 +152,11 @@ async function loadVideos() {
   }
   state.videos = data || [];
   $("#nav-project-count").textContent = String(state.videos.length);
+}
+
+async function loadProfile() {
+  const { data, error } = await supabase.from("profiles").select("id,display_name").eq("id", state.user.id).maybeSingle();
+  state.profile = error ? null : (data || null);
 }
 
 async function loadTemplate() {
@@ -203,7 +209,7 @@ function renderDashboard() {
   const recent = state.videos.slice(0, 5);
   const recentHTML = recent.length ? recent.map(projectItem).join("") :
     emptyState("Je eerste idee begint hier", "Bewaar een onderwerp en geef het later vorm in de scriptstudio.", "Nieuw script maken", "script");
-  const greeting = (state.user.user_metadata?.full_name || state.user.email?.split("@")[0] || "maker").split(/[ ._-]/)[0];
+  const greeting = (state.profile?.display_name || state.user.user_metadata?.full_name || state.user.email?.split("@")[0] || "maker").split(/[ ._-]/)[0];
   return pageHeading("JOUW WERKRUIMTE", "Goedemorgen, " + escapeHTML(greeting) + ".", "Een helder overzicht van waar je aan werkt.") +
     '<div class="stats-grid">' +
       '<article class="stat-card"><span class="stat-label">Projecten in je bibliotheek</span><strong class="stat-value">' + state.videos.length + '</strong><span class="stat-foot">Opgeslagen concepten</span></article>' +
@@ -213,10 +219,10 @@ function renderDashboard() {
     '<div class="dashboard-grid">' +
       '<section class="panel"><div class="panel-head"><div><h2>Nieuw idee vastleggen</h2><p class="panel-subtitle">Zet een onderwerp direct in je bibliotheek.</p></div><span class="eyebrow">SNEL STARTEN</span></div>' +
         '<form id="quick-idea-form" class="quick-form">' +
-          '<label class="field"><span>Waar wil je video over gaan?</span><input name="topic" maxlength="180" placeholder="Bijv. Waarom dromen we?" required></label>' +
+          '<label class="field"><span>Waar wil je video over gaan?</span><input name="topic" maxlength="1200" placeholder="Bijv. Waarom dromen we?" required></label>' +
           '<label class="field"><span>Formaat</span><select name="format"><option value="short">YouTube Short</option><option value="long">Lange video</option></select></label>' +
-          '<button class="button button-primary" type="submit">Idee bewaren <span>↗</span></button>' +
-        '</form><p class="inline-hint">Je idee wordt opgeslagen als concept. Er wordt nog niets gegenereerd of gepubliceerd.</p>' +
+          '<button class="button button-primary" type="submit">Idee samenvatten met AI <span>↗</span></button>' +
+        '</form><p class="inline-hint">AI maakt een korte titel en zet de rest van je onderwerp in de beschrijving.</p>' +
       '</section>' +
       '<section class="panel"><div class="panel-head"><div><h2>Jouw werkwijze</h2><p class="panel-subtitle">Van idee naar een helder verhaal.</p></div></div>' +
         '<div class="story-notes" style="gap:13px;margin:0">' +
@@ -247,20 +253,24 @@ function renderProjects() {
 }
 
 function renderScriptStudio() {
-  return pageHeading("VAN IDEE NAAR VERHAAL", "Scriptstudio.", "Bouw een eerste script op met je eigen gecontroleerde informatie.") +
+  return pageHeading("VAN IDEE NAAR VERHAAL", "Scriptstudio.", "Vul alleen je onderwerp in. Shortory maakt een eerste scriptvoorstel.") +
     '<div class="script-layout">' +
       '<section class="panel"><div class="panel-head"><div><h2>Nieuw script</h2><p class="panel-subtitle">Vul je verhaal stap voor stap in.</p></div></div>' +
         '<form id="script-form" class="script-form">' +
-          '<label class="field"><span>Titel van je video</span><input name="title" maxlength="180" placeholder="Bijv. 3 verrassende feiten over de oceaan" required></label>' +
-          '<label class="field"><span>Openingszin</span><input name="hook" maxlength="500" placeholder="Wist je dat…" required></label>' +
-          '<label class="field"><span>Feit of onderdeel 1</span><textarea name="fact1" maxlength="1800" placeholder="Schrijf hier je eerste gecontroleerde punt." required></textarea></label>' +
-          '<label class="field"><span>Feit of onderdeel 2</span><textarea name="fact2" maxlength="1800" placeholder="Werk je tweede punt uit." required></textarea></label>' +
-          '<label class="field"><span>Feit of onderdeel 3</span><textarea name="fact3" maxlength="1800" placeholder="Werk je derde punt uit." required></textarea></label>' +
-          '<label class="field"><span>Afsluiting</span><input name="outro" maxlength="500" value="Welk onderdeel vond jij het meest bijzonder?" required></label>' +
-          '<div class="form-actions"><button class="button button-primary" type="submit">Script opbouwen en bewaren <span>↗</span></button></div>' +
+          '<label class="field"><span>Onderwerp</span><textarea name="topic" maxlength="1200" placeholder="Bijv. Waarom octopussen zo bijzonder intelligent zijn" required></textarea></label>' +
+          '<label class="field"><span>Formaat</span><select name="format"><option value="short">YouTube Short</option><option value="long">Lange video</option></select></label>' +
+          '<div class="form-actions"><button class="button button-primary" type="submit">Genereer script met AI <span>↗</span></button></div>' +
           '<p class="form-status" id="script-status" role="status"></p>' +
         '</form>' +
+      </section>' +
+      <section class="panel script-output"><div class="script-output-head"><div><h2>Scriptvoorbeeld</h2><p class="panel-subtitle">Hook, scènes, afsluiting en bronzoektermen verschijnen hier.</p></div><button class="button button-secondary button-small" id="copy-script" type="button">Kopiëren</button></div>' +
+        '<textarea id="script-preview" readonly placeholder="Je script verschijnt hier…"></textarea>' +
+        '<p class="inline-hint">Bronnen zijn zoekvoorstellen, geen geverifieerde feitencontrole. Controleer oorspronkelijke bronnen voordat je publiceert.</p>' +
       '</section>' +
+    '</div>';
+}
+
+
       '<section class="panel script-output"><div class="script-output-head"><div><h2>Scriptvoorbeeld</h2><p class="panel-subtitle">Je tekst verschijnt hier na het opbouwen.</p></div><button class="button button-secondary button-small" id="copy-script" type="button">Kopiëren</button></div>' +
         '<textarea id="script-preview" readonly placeholder="Je script verschijnt hier…"></textarea>' +
         '<p class="inline-hint">Dit is een structuurhulp, geen automatische feitencontrole. Controleer beweringen en voeg betrouwbare bronnen toe voordat je publiceert.</p>' +
@@ -274,11 +284,17 @@ function categoryOptions(selected) {
 
 function renderSettings() {
   const template = state.template || {};
+  const profile = state.profile || {};
   const category = template.category_slug || (state.categories[0]?.slug || "");
   return pageHeading("JOUW VOORKEUREN", "Instellingen.", "Bepaal hoe je toekomstige concepten wilt voorbereiden.") +
     '<div class="settings-grid">' +
       '<section class="panel"><div class="panel-head"><div><h2>Standaardinstellingen</h2><p class="panel-subtitle">Deze voorkeuren worden bij je account bewaard.</p></div></div>' +
         '<form id="settings-form" class="settings-form">' +
+          '<label class="field"><span>Je voornaam</span><input name="display_name" maxlength="60" value="' + escapeHTML(profile.display_name || "") + '" placeholder="Hoe wil je genoemd worden?"></label>' +
+          '<label class="field"><span>Waar gaan je video’s over?</span><textarea name="topic_context" maxlength="1000" placeholder="Beschrijf je vaste onderwerpen…">' + escapeHTML(template.topic_context || "") + '</textarea></label>' +
+          '<label class="field"><span>Doelgroep</span><input name="audience" maxlength="300" value="' + escapeHTML(template.audience || "") + '" placeholder="Bijv. nieuwsgierige kijkers"></label>' +
+          '<label class="field"><span>Toon</span><select name="tone"><option value="enthusiastic">Enthousiast</option><option value="calm">Rustig</option><option value="documentary">Documentair</option><option value="humorous">Humoristisch</option><option value="educational">Educatief</option></select></label>' +
+          '<label class="field"><span>Taal</span><select name="language_code"><option value="nl">Nederlands</option><option value="en">Engels</option><option value="de">Duits</option><option value="fr">Frans</option></select></label>' +
           '<label class="field"><span>Naam van je template</span><input name="name" maxlength="100" value="' + escapeHTML(template.name || "Mijn Shortory-format") + '" required></label>' +
           '<label class="field"><span>Onderwerpcategorie</span><select name="category_slug" required>' + categoryOptions(category) + '</select></label>' +
           '<div class="form-row"><label class="field"><span>Gewenste lengte</span><select name="duration_seconds"><option value="30"' + (template.duration_seconds === 30 ? " selected" : "") + '>30 seconden</option><option value="45"' + (!template.duration_seconds || template.duration_seconds === 45 ? " selected" : "") + '>45 seconden</option><option value="60"' + (template.duration_seconds === 60 ? " selected" : "") + '>60 seconden</option><option value="90"' + (template.duration_seconds === 90 ? " selected" : "") + '>90 seconden</option></select></label>' +
@@ -310,40 +326,63 @@ function navigate(view) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+async function requestAI(payload) {
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError || !sessionData.session?.access_token) throw new Error("Je sessie is verlopen. Log opnieuw in.");
+  const response = await fetch("/api/generate-script", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sessionData.session.access_token },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "AI-generatie is niet gelukt.");
+  return result;
+}
+
+function currentPreferences() {
+  return {
+    topic_context: state.template?.topic_context || "",
+    audience: state.template?.audience || "",
+    tone: state.template?.tone || "enthusiastic",
+    language_code: state.template?.language_code || "nl",
+    category: state.template?.category_slug || ""
+  };
+}
+
 async function createIdea(form) {
   const formData = new FormData(form);
-  const title = String(formData.get("topic") || "").trim();
+  const topic = String(formData.get("topic") || "").trim();
   const format = String(formData.get("format") || "short");
-  if (!title) return;
+  if (!topic) return;
   const button = $('button[type="submit"]', form);
   button.disabled = true;
-  button.textContent = "Bewaren…";
+  button.textContent = "AI maakt titel…";
   try {
+    const generated = await requestAI({ mode: "idea", topic, format, preferences: currentPreferences() });
     const { data: idea, error: ideaError } = await supabase.from("topic_ideas")
-      .insert({ user_id: state.user.id, topic: title, format, source: "manual", status: "selected" })
+      .insert({ user_id: state.user.id, topic, angle: generated.description || null, format, source: "manual", status: "selected" })
       .select("id").single();
     if (ideaError) throw ideaError;
     const { error: videoError } = await supabase.from("videos").insert({
       user_id: state.user.id,
       topic_idea_id: idea.id,
-      title,
+      title: generated.title,
+      description: generated.description || null,
       format,
-      language_code: "nl",
+      language_code: currentPreferences().language_code,
       target_duration_seconds: format === "short" ? 45 : 600,
       status: "draft",
       approval_required: true
     });
-    if (videoError) {
-      showToast("Het idee is bewaard, maar het project kon niet worden aangemaakt: " + friendlyError(videoError), "error");
-      return;
-    }
+    if (videoError) throw videoError;
     await loadVideos();
     renderView();
-    showToast("Je idee staat in je projecten.");
+    showToast("Je idee is met AI samengevat en opgeslagen.");
   } catch (error) {
-    showToast("Opslaan is niet gelukt: " + friendlyError(error), "error");
+    showToast("Genereren of opslaan is niet gelukt: " + friendlyError(error), "error");
   } finally {
     button.disabled = false;
+    button.textContent = "Idee bewaren ↗";
   }
 }
 
@@ -360,48 +399,60 @@ function buildScript(values) {
 
 async function createScript(form) {
   const values = Object.fromEntries(new FormData(form).entries());
-  Object.keys(values).forEach(key => values[key] = String(values[key] || "").trim());
-  const script = buildScript(values);
-  $("#script-preview").value = script;
+  const topic = String(values.topic || "").trim();
+  const format = String(values.format || "short");
+  if (!topic) return;
   const button = $('button[type="submit"]', form);
   button.disabled = true;
-  button.textContent = "Script bewaren…";
-  setFormMessage("script-status", "Je script wordt opgeslagen…");
+  button.textContent = "AI schrijft je script…";
+  setFormMessage("script-status", "Je onderwerp wordt uitgewerkt met je opgeslagen voorkeuren…");
   try {
+    const generated = await requestAI({ mode: "script", topic, format, preferences: currentPreferences() });
+    const scenes = Array.isArray(generated.scenes) ? generated.scenes : [];
+    if (!generated.title || !generated.hook || scenes.length < 3 || !generated.outro) {
+      throw new Error("De AI gaf geen volledig script terug. Probeer het nog een keer.");
+    }
+    const script = [
+      generated.title.toUpperCase(), "",
+      "HOOK", generated.hook, "",
+      ...scenes.flatMap((scene, index) => ["SCÈNE " + (index + 1), scene.narration, "Beeld: " + (scene.visual_prompt || "Ondersteunend beeld"), ""]),
+      "AFSLUITING", generated.outro, "",
+      "BRONNEN OM TE CONTROLEREN", ...(generated.sources || []).map(source => "• " + source),
+      "", "Let op: bronvoorstellen zijn niet onafhankelijk geverifieerd."
+    ].join("\n");
+    $("#script-preview").value = script;
     const { data: video, error } = await supabase.from("videos").insert({
       user_id: state.user.id,
-      title: values.title,
+      title: generated.title,
+      description: generated.description || null,
       script,
-      format: "short",
+      tags: Array.isArray(generated.tags) ? generated.tags : [],
+      format,
       status: "draft",
-      language_code: "nl",
-      target_duration_seconds: 45,
+      language_code: currentPreferences().language_code,
+      target_duration_seconds: format === "short" ? 45 : 600,
       approval_required: true
     }).select("id").single();
     if (error) throw error;
-    const sceneLines = [values.hook, values.fact1, values.fact2, values.fact3, values.outro];
-    const scenes = sceneLines.map((line, index) => ({
+    const sceneRows = scenes.map((scene, index) => ({
       video_id: video.id,
       user_id: state.user.id,
       scene_number: index + 1,
-      narration: line,
-      caption: line,
-      duration_seconds: index === 0 ? 5 : 8
+      narration: scene.narration,
+      visual_prompt: scene.visual_prompt || null,
+      caption: scene.narration,
+      duration_seconds: Number(scene.duration_seconds) || (format === "short" ? 7 : 20)
     }));
-    const { error: sceneError } = await supabase.from("video_scenes").insert(scenes);
-    if (sceneError) {
-      setFormMessage("script-status", "Het script is bewaard, maar de scènes konden niet volledig worden opgeslagen: " + friendlyError(sceneError), "error");
-      await loadVideos();
-      return;
-    }
+    const { error: sceneError } = await supabase.from("video_scenes").insert(sceneRows);
+    if (sceneError) throw sceneError;
     await loadVideos();
-    setFormMessage("script-status", "Script en vijf scènes zijn als concept opgeslagen. Controleer de inhoud en bronnen zelf.", "success");
-    showToast("Je script is opgeslagen.");
+    setFormMessage("script-status", "AI-script en " + scenes.length + " scènes opgeslagen als concept. Controleer de feiten en bronverwijzingen.", "success");
+    showToast("Je AI-script is opgeslagen.");
   } catch (error) {
-    setFormMessage("script-status", "Opslaan is niet gelukt: " + friendlyError(error), "error");
+    setFormMessage("script-status", friendlyError(error), "error");
   } finally {
     button.disabled = false;
-    button.textContent = "Script opbouwen en bewaren ↗";
+    button.textContent = "Genereer script met AI ↗";
   }
 }
 
@@ -411,8 +462,10 @@ async function saveSettings(form) {
     user_id: state.user.id,
     name: String(values.name).trim(),
     category_slug: values.category_slug,
-    language_code: "nl",
-    tone: "enthusiastic",
+    language_code: String(values.language_code || "nl"),
+    tone: String(values.tone || "enthusiastic"),
+    audience: String(values.audience || "").trim(),
+    topic_context: String(values.topic_context || "").trim(),
     duration_seconds: Number(values.duration_seconds),
     visual_style: values.visual_style,
     videos_per_run: Number(values.videos_per_run),
@@ -431,6 +484,9 @@ async function saveSettings(form) {
       result = await supabase.from("generation_templates").insert(payload);
     }
     if (result.error) throw result.error;
+    const profileResult = await supabase.from("profiles").upsert({ id: state.user.id, display_name: String(values.display_name || "").trim() || null }, { onConflict: "id" });
+    if (profileResult.error) throw profileResult.error;
+    await loadProfile();
     await loadTemplate();
     setFormMessage("settings-status", "Je voorkeuren zijn opgeslagen.", "success");
     showToast("Instellingen bijgewerkt.");
